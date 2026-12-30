@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GlobalAdmit AI — UK Pre-CAS &amp; Credibility Interview Simulator</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius: 14px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  header {
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 14px 24px;
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    display: grid; place-items: center; font-size: 0.95rem; color: #fff;
+  }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    background: transparent; color: var(--text-muted); border: 1px solid transparent;
+    padding: 8px 14px; border-radius: 999px; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--surface); }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 20px 64px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .hero {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(6, 182, 212, 0.1));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 26px; margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .hero h1 { font-size: 1.65rem; margin-bottom: 6px; }
+  .hero p { color: var(--text-muted); max-width: 680px; font-size: 0.96rem; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 18px; border-radius: 10px; border: 1px solid transparent;
+    font-weight: 600; font-size: 0.92rem; cursor: pointer; transition: all 0.18s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+  .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+  .btn-success { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .grid-2 { display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  }
+  .card h2 { font-size: 1.15rem; margin-bottom: 10px; }
+  .card h3 { font-size: 1rem; margin-bottom: 8px; color: #e2e8f0; }
+  .search-input, select, textarea {
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem;
+  }
+  .filter-row { display: flex; gap: 8px; margin: 10px 0 12px; flex-wrap: wrap; }
+  .chip {
+    background: var(--bg); color: var(--text-muted); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer;
+  }
+  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .uni-list { max-height: 490px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .uni-item {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; cursor: pointer;
+  }
+  .uni-item.selected { border-color: var(--accent); background: rgba(99, 102, 241, 0.14); }
+  .uni-name { font-weight: 600; font-size: 0.94rem; }
+  .uni-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; display: flex; justify-content: space-between; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem;
+    font-weight: 600; background: rgba(99, 102, 241, 0.2); color: #c7d2fe; margin-right: 6px;
+  }
+  .badge-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .badge-amber { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0; }
+  .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .stat-label { font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; }
+  .stat-value { font-size: 1rem; font-weight: 700; margin-top: 4px; }
+  .question-card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .question-cat { font-size: 0.75rem; color: #818cf8; font-weight: 700; text-transform: uppercase; }
+  .question-text { font-size: 0.98rem; font-weight: 600; margin: 4px 0 8px; }
+  .question-tip { font-size: 0.84rem; color: var(--text-muted); }
+  .timeline { display: grid; gap: 14px; margin-top: 14px; }
+  .tl-item {
+    display: grid; grid-template-columns: 150px 1fr; gap: 14px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  }
+  .tl-phase { font-weight: 700; color: #38bdf8; font-size: 0.9rem; }
+  .sim-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+  @media (max-width: 960px) { .sim-layout { grid-template-columns: 1fr; } }
+  .interviewer-stage {
+    background: linear-gradient(180deg, #162033, #0f172a);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px; text-align: center; margin-bottom: 16px;
+  }
+  .avatar-ring {
+    width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    display: grid; place-items: center; font-size: 2rem;
+  }
+  .avatar-ring.speaking {
+    box-shadow: 0 0 0 10px rgba(99, 102, 241, 0.25), 0 0 0 20px rgba(6, 182, 212, 0.12);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .sim-question { font-size: 1.2rem; font-weight: 600; margin: 10px 0 8px; min-height: 58px; }
+  .sim-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+  .transcript-box { width: 100%; min-height: 120px; margin-top: 10px; resize: vertical; }
+  .score-bar-wrap { margin-bottom: 10px; }
+  .score-bar-head { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; }
+  .score-bar { height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .score-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #10b981); border-radius: 999px; }
+  .history-entry { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 0.88rem; }
+  .muted { color: var(--text-muted); font-size: 0.88rem; }
+  .notice {
+    background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a; border-radius: 10px; padding: 10px 14px; font-size: 0.86rem; margin-bottom: 14px;
+  }
+  footer { text-align: center; color: var(--text-muted); font-size: 0.82rem; padding: 20px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">GA</div>
+      <div>GlobalAdmit AI <span style="font-weight:400;color:var(--text-muted);font-size:0.85rem;">| UK CAS Simulator</span></div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="universities">Universities &amp; Bank</button>
+      <button class="tab-btn" data-tab="schedule">Rolling Pre-CAS Schedule</button>
+      <button class="tab-btn" data-tab="simulator">Voice Simulator</button>
+      <button class="tab-btn" data-tab="report">Session Report</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <h1>UK Master&rsquo;s Pre-CAS &amp; Credibility Interview Simulator</h1>
+      <p>Search major UK universities, review rolling Pre-CAS interview timelines, practice university-specific evaluation questions, and run live voice-enabled mock interviews with instant rubric scoring.</p>
+    </div>
+    <button class="btn btn-primary" onclick="switchTab('simulator')">Start Voice Interview &rarr;</button>
+  </section>
+
+  <section id="tab-universities" class="tab-panel active">
+    <div class="grid-2">
+      <aside class="card">
+        <h2>Select UK University</h2>
+        <input type="text" id="uniSearch" class="search-input" placeholder="Search by university name or city..." />
+        <div class="filter-row" id="groupFilters">
+          <button class="chip active" data-group="ALL">All (26)</button>
+          <button class="chip" data-group="Russell Group">Russell Group</button>
+          <button class="chip" data-group="London">London</button>
+          <button class="chip" data-group="Rolling High-Volume">Rolling / Pre-CAS</button>
+        </div>
+        <div class="uni-list" id="uniList"></div>
+      </aside>
+      <div class="card" id="uniDetailCard"></div>
+    </div>
+  </section>
+
+  <section id="tab-schedule" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2>Rolling Pre-CAS Interview Schedule Guidance</h2>
+          <p class="muted">Plan your intake milestones backwards from CAS issuance and UK Student Route visa processing.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label for="intakeSelect" class="muted">Target Intake:</label>
+          <select id="intakeSelect" style="width:auto;">
+            <option value="sep">September / Autumn Intake</option>
+            <option value="jan">January / Spring Intake</option>
+            <option value="may">May / Summer Intake</option>
+          </select>
+        </div>
+      </div>
+      <div id="scheduleContent" class="timeline"></div>
+    </div>
+  </section>
+
+  <section id="tab-simulator" class="tab-panel">
+    <div id="speechWarning" class="notice" style="display:none;"></div>
+    <div class="sim-layout">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 style="margin-bottom:2px;">Live Mock Interview</h2>
+            <div class="muted" id="simUniSubtitle">Selected: University of Manchester</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge" id="simProgress">Q 1 / 6</span>
+            <span class="badge badge-amber" id="simTimer">00:00</span>
+          </div>
+        </div>
+        <div class="interviewer-stage">
+          <div class="avatar-ring" id="aiAvatar">&#127891;</div>
+          <div class="muted" id="aiStatus">Ready to begin</div>
+          <div class="sim-question" id="simQuestionText">Click &ldquo;Start Session&rdquo; to hear your first Pre-CAS credibility question.</div>
+          <div class="sim-controls">
+            <button class="btn btn-primary" id="btnStartSim">Start Session</button>
+            <button class="btn btn-secondary" id="btnSpeakQ" disabled>&#128266; Repeat Question</button>
+            <button class="btn btn-success" id="btnRecord" disabled>&#127908; Speak Answer</button>
+            <button class="btn btn-danger" id="btnStopRecord" disabled style="display:none;">&#9209; Stop Mic</button>
+          </div>
+        </div>
+        <label for="answerInput" class="muted">Your Spoken / Typed Answer Transcript</label>
+        <textarea id="answerInput" class="transcript-box" placeholder="Your live voice transcript appears here. You can also type or edit your answer before submitting..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;">
+          <button class="btn btn-secondary" id="btnSkipQ" disabled>Skip Question</button>
+          <button class="btn btn-primary" id="btnSubmitAnswer" disabled>Evaluate &amp; Next Question &rarr;</button>
+        </div>
+      </div>
+      <aside class="card">
+        <h3>Voice &amp; Session Settings</h3>
+        <div style="margin-bottom:12px;">
+          <label class="muted">AI Interviewer Voice</label>
+          <select id="voiceSelect" style="margin-top:4px;"></select>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="muted">Speech Rate: <span id="rateVal">1.0x</span></label>
+          <input type="range" id="voiceRate" min="0.8" max="1.25" step="0.05" value="1.0" style="width:100%;margin-top:4px;" />
+        </div>
+        <div style="margin-bottom:16px;">
+          <label class="muted">Session Length</label>
+          <select id="questionCount" style="margin-top:4px;">
+            <option value="4">Quick Practice (4 questions)</option>
+            <option value="6" selected>Standard Pre-CAS (6 questions)</option>
+            <option value="10">Full Credibility Drill (10 questions)</option>
+          </select>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+        <h3>Live Evaluation Rubric</h3>
+        <div id="liveFeedbackPanel"><p class="muted">Answer a question to see real-time scoring on UKVI credibility criteria.</p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="tab-report" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <h2>Session Readiness Report</h2>
+          <p class="muted" id="reportMeta">Complete at least one question in the Voice Simulator to generate your report.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary" onclick="copyReport()">Copy Transcript</button>
+          <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+        </div>
+      </div>
+      <div id="reportSummary"></div>
+      <div id="reportEntries" style="margin-top:16px;"></div>
+    </div>
+  </section>
+</main>
+<footer>GlobalAdmit AI &mdash; Self-contained Pre-CAS &amp; UKVI Credibility Interview Simulator.</footer>
+<script>
+const UNIVERSITIES = [
+  { name: "University of Oxford", city: "Oxford", group: "Russell Group", format: "Academic & College Interview (Selective)", rolling: "Strict fixed deadlines (Oct-Jan); CAS issued after conditions met.", focus: "Deep subject mastery, research readiness, tutorial fit." },
+  { name: "University of Cambridge", city: "Cambridge", group: "Russell Group", format: "Departmental / College Review", rolling: "Fixed funding/admission deadlines; rolling CAS post-offer.", focus: "Academic rigour, supervisor alignment, prior research." },
+  { name: "Imperial College London", city: "London", group: "Russell Group", format: "Kira / Video Assessment + Credibility Check", rolling: "Rolling rounds (Round 1-4); CAS up to 6 months before start.", focus: "Quantitative background, career ROI, London cost planning." },
+  { name: "University College London (UCL)", city: "London", group: "Russell Group", format: "Automated Pre-CAS / Document Audit", rolling: "Rolling offers; UKVI compliance checks Apr-Aug.", focus: "Exact module titles, London maintenance funds, career plan." },
+  { name: "London School of Economics (LSE)", city: "London", group: "Russell Group", format: "Document-Led Credibility Review", rolling: "Rolling admissions; high competition closes early.", focus: "Quantitative rigor, policy/industry career trajectory." },
+  { name: "University of Edinburgh", city: "Edinburgh", group: "Russell Group", format: "Compliance & Statement Review", rolling: "Staged selection deadlines; CAS issued May-Aug.", focus: "Why Scotland/Edinburgh, programme structure, funding proof." },
+  { name: "King's College London (KCL)", city: "London", group: "Russell Group", format: "Pre-CAS Check + Targeted Video Call", rolling: "Rolling offers with deposit deadlines; CAS 3-6 months prior.", focus: "Module awareness, accommodation budget, sponsor details." },
+  { name: "University of Manchester", city: "Manchester", group: "Russell Group", format: "Automated / Targeted Credibility Interview", rolling: "Rolling admissions with staged deadlines; CAS Jun-Aug.", focus: "Course comparison with home country, exact modules, maintenance funds." },
+  { name: "University of Bristol", city: "Bristol", group: "Russell Group", format: "Compliance Review & Follow-up Interview", rolling: "Rolling until full; CAS after unconditional offer + deposit.", focus: "Academic progression, tuition & living cost breakdown." },
+  { name: "University of Warwick", city: "Coventry", group: "Russell Group", format: "WBS/Dept Video Interview + Pre-CAS Check", rolling: "Rolling; deposit deadline secures CAS queue.", focus: "Career goals, quantitative skills, UKVI study gap explanation." },
+  { name: "University of Glasgow", city: "Glasgow", group: "Russell Group", format: "Pre-CAS Credibility Call (Selected Applicants)", rolling: "Rolling with tiered international deadlines.", focus: "Module content, post-study plans, 28-day bank rule." },
+  { name: "University of Birmingham", city: "Birmingham", group: "Russell Group", format: "Pre-CAS Compliance Interview", rolling: "Rolling; high volume May-Aug.", focus: "Why Birmingham vs other UK cities, exact tuition fee & living costs." },
+  { name: "University of Leeds", city: "Leeds", group: "Russell Group", format: "Automated / Live Credibility Check", rolling: "Staged selection rounds; rolling CAS issuance.", focus: "Course relevance to prior degree, accommodation & commute." },
+  { name: "University of Sheffield", city: "Sheffield", group: "Russell Group", format: "Pre-CAS Check & Targeted Interview", rolling: "Rolling; strong emphasis on early deposit.", focus: "Facilities, module credits, sponsor relationship & income." },
+  { name: "University of Southampton", city: "Southampton", group: "Russell Group", format: "Credibility Screening (Selected Regions)", rolling: "Rolling until programme cap reached.", focus: "Why UK over US/Canada/Australia, financial evidence." },
+  { name: "Durham University", city: "Durham", group: "Russell Group", format: "Document Audit & Optional Interview", rolling: "Rolling offers; CAS released after conditions met.", focus: "College system understanding, research/dissertation topic." },
+  { name: "University of Nottingham", city: "Nottingham", group: "Russell Group", format: "Pre-CAS Interview (High-Risk / Deposit)", rolling: "Rolling; Jan & Sep intakes supported.", focus: "Study gaps, work experience link, financial sponsor proof." },
+  { name: "University of York", city: "York", group: "Russell Group", format: "Compliance Screening & Short Call", rolling: "Rolling admissions; CAS up to 6 months pre-start.", focus: "Core modules, assessment methods, career ROI." },
+  { name: "University of Exeter", city: "Exeter", group: "Russell Group", format: "Pre-CAS Credibility Check", rolling: "Rolling; clear deposit-to-CAS SLA.", focus: "Programme outcomes, living costs outside London." },
+  { name: "Queen Mary University of London", city: "London", group: "Russell Group", format: "Live / Recorded Pre-CAS Interview", rolling: "Rolling Sep & Jan intakes.", focus: "East London living costs, exact module names, sponsor proof." },
+  { name: "Cardiff University", city: "Cardiff", group: "Russell Group", format: "Credibility Screening Call", rolling: "Rolling; steady CAS turnaround.", focus: "Why Wales/Cardiff, career progression, UKVI rules." },
+  { name: "University of Liverpool", city: "Liverpool", group: "Russell Group", format: "Targeted Pre-CAS Interview", rolling: "Rolling Sep & Jan intakes.", focus: "Course comparison, bank statement source of funds." },
+  { name: "Coventry University", city: "Coventry", group: "Rolling High-Volume", format: "Mandatory Live Pre-CAS / Credibility Call", rolling: "High-volume rolling (Sep, Jan, May intakes).", focus: "Strict UKVI screening: exact modules, tuition, sponsor income, gap proof." },
+  { name: "University of Hertfordshire", city: "Hatfield", group: "Rolling High-Volume", format: "Mandatory Pre-CAS Video Interview", rolling: "Rolling (Sep & Jan); CAS queues tighten 6 weeks pre-intake.", focus: "Detailed financial proof, accommodation distance, course modules." },
+  { name: "University of Greenwich", city: "London", group: "Rolling High-Volume", format: "Live / Recorded Pre-CAS Interview", rolling: "Rolling (Sep, Jan, May); London funding verification.", focus: "London living costs, campus location, work-hour rules." },
+  { name: "University of Portsmouth", city: "Portsmouth", group: "Rolling High-Volume", format: "Pre-CAS Credibility Interview", rolling: "Rolling (Sep & Jan); fast turnaround after deposit.", focus: "Why this specific course, post-study plans, 28-day funds rule." }
+];
+
+const QUESTION_BANK = [
+  { cat: "Why UK & University", q: function(u){ return "Why did you choose to study at " + u.name + " instead of a university in your home country or another destination like the US, Canada, or Australia?"; }, tip: "Compare 1-year Master's duration, curriculum depth, and specific facilities." },
+  { cat: "Course & Modules", q: function(u){ return "Tell me about the exact course structure and at least three core modules you will study at " + u.name + ", and how they relate to your previous degree or work experience."; }, tip: "Name 3+ exact modules and mention assessment style." },
+  { cat: "Career Progression & ROI", q: function(u){ return "How will completing this Master's degree at " + u.name + " help your career progression over the next 3 to 5 years, and what specific job roles are you targeting?"; }, tip: "Cite 2-3 realistic job titles, target industries, and ROI." },
+  { cat: "Financial Sponsorship", q: function(u){ return "What is your total tuition fee and estimated annual living cost while studying in " + u.city + ", and who is sponsoring your education with what verifiable source of funds?"; }, tip: "State exact GBP tuition, UKVI living costs, and sponsor income/loan details." },
+  { cat: "Accommodation & Location", q: function(u){ return "Where do you plan to live while attending " + u.name + " in " + u.city + ", how much will rent cost, and how will you commute to campus?"; }, tip: "Name specific student halls or neighbourhoods, rent, and commute." },
+  { cat: "Study Gap & Timeline", q: function(){ return "Have you had any gap in your education or employment since your last qualification? Please explain what you were doing and why you are returning to study now."; }, tip: "Keep dates consistent with CV and transcripts." },
+  { cat: "UKVI Compliance", q: function(){ return "Do you intend to work part-time during your studies? What are the UK Student Route rules on working hours and relying on part-time wages for tuition?"; }, tip: "State 20 hours/week term-time limit and confirm independent funding." },
+  { cat: "University Comparison", q: function(u){ return "Which other UK universities did you consider alongside " + u.name + ", and what decisive factor made you pick " + u.name + "?"; }, tip: "Mention 2 comparable UK universities and concrete differentiators." },
+  { cat: "Post-Study Plans", q: function(){ return "What are your plans immediately after finishing your Master's programme?"; }, tip: "Show genuine student intent first." },
+  { cat: "Academic Preparedness", q: function(u){ return "What challenges do you anticipate with UK academic writing, referencing, and independent study at " + u.name + "?"; }, tip: "Reference Harvard/APA referencing and university academic support." }
+];
+
+const SCHEDULES = {
+  sep: [
+    { phase: "Jan - Apr", title: "Shortlist & Conditional Offers", desc: "Submit applications, verify transcripts/IELTS, and track rolling offer rounds." },
+    { phase: "May - Jun", title: "Financial Prep & 28-Day Rule", desc: "Confirm deposit and park tuition + 9 months UKVI living costs for 28+ consecutive days." },
+    { phase: "Jun - Jul", title: "Rolling Pre-CAS Interviews", desc: "Complete your credibility interview within 5-7 days of invitation." },
+    { phase: "Jul - Aug", title: "CAS Issuance & Visa Filing", desc: "Verify CAS letter, pay IHS + visa fee, and book biometrics." },
+    { phase: "Late Aug - Sep", title: "Pre-Departure & Enrolment", desc: "Finalize accommodation and attend right-to-study checks." }
+  ],
+  jan: [
+    { phase: "Jul - Sep", title: "Applications & Offers", desc: "Apply early to rolling high-volume UK universities offering January intakes." },
+    { phase: "Sep - Oct", title: "Deposit & Fund Seasoning", desc: "Pay CAS deposit and begin the 28-day bank statement maturation period." },
+    { phase: "Oct - Nov", title: "Rolling Pre-CAS Interviews", desc: "Complete credibility screening promptly before late-November cutoffs." },
+    { phase: "Nov - Dec", title: "CAS Issuance & Visa Application", desc: "Verify CAS details immediately and submit your Student Route visa." },
+    { phase: "Late Dec - Jan", title: "Arrival & Induction", desc: "Confirm campus accommodation and complete enrolment." }
+  ],
+  may: [
+    { phase: "Nov - Jan", title: "Programme Selection & Offers", desc: "Confirm May-intake availability at rolling UK universities." },
+    { phase: "Jan - Feb", title: "Deposit & 28-Day Funds", desc: "Clear academic conditions, pay deposit, and lock funds." },
+    { phase: "Feb - Mar", title: "Pre-CAS Credibility Call", desc: "Complete live or recorded video interview covering modules and funding." },
+    { phase: "Mar - Apr", title: "CAS & Visa Submission", desc: "Review draft CAS and apply for visa with priority if needed." },
+    { phase: "Late Apr - May", title: "Enrolment & Start", desc: "Travel to the UK, complete right-to-study check, and begin term." }
+  ]
+};
+
+var selectedUni = UNIVERSITIES[7];
+var activeGroup = "ALL";
+var simQuestions = [];
+var simIndex = 0;
+var simActive = false;
+var sessionResults = [];
+var timerInterval = null;
+var elapsedSeconds = 0;
+var recognition = null;
+var isRecording = false;
+var voices = [];
+
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.toggle("active", b.dataset.tab === tabId); });
+  document.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.toggle("active", p.id === "tab-" + tabId); });
+  if (tabId === "report") renderReport();
+}
+document.querySelectorAll(".tab-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){ switchTab(btn.dataset.tab); });
+});
+
+function renderUniList() {
+  var q = document.getElementById("uniSearch").value.trim().toLowerCase();
+  var list = document.getElementById("uniList");
+  var filtered = UNIVERSITIES.filter(function(u){
+    var matchGroup = activeGroup === "ALL" || u.group === activeGroup || (activeGroup === "London" && u.city === "London");
+    var matchQuery = !q || u.name.toLowerCase().indexOf(q) >= 0 || u.city.toLowerCase().indexOf(q) >= 0;
+    return matchGroup && matchQuery;
+  });
+  if (!filtered.length) {
+    list.innerHTML = '<div class="muted" style="padding:12px;">No matching universities found.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(function(u){
+    var cls = u.name === selectedUni.name ? "uni-item selected" : "uni-item";
+    return '<div class="' + cls + '" data-name="' + u.name.replace(/"/g, "&quot;") + '"><div class="uni-name">' + u.name + '</div><div class="uni-meta"><span>' + u.city + '</span><span>' + u.group + '</span></div></div>';
+  }).join("");
+  list.querySelectorAll(".uni-item").forEach(function(el){
+    el.addEventListener("click", function(){
+      selectedUni = UNIVERSITIES.find(function(x){ return x.name === el.dataset.name; });
+      renderUniList();
+      renderUniDetail();
+      document.getElementById("simUniSubtitle").textContent = "Selected: " + selectedUni.name + " (" + selectedUni.city + ")";
+    });
+  });
+}
+
+function renderUniDetail() {
+  var u = selectedUni;
+  var ukviLiving = u.city === "London" ? "£1,483/mo (£13,347)" : "£1,136/mo (£10,224)";
+  var qs = QUESTION_BANK.slice(0, 6).map(function(item){
+    return '<div class="question-card"><div class="question-cat">' + item.cat + '</div><div class="question-text">' + item.q(u) + '</div><div class="question-tip"><strong>What evaluators check:</strong> ' + item.tip + '</div></div>';
+  }).join("");
+  document.getElementById("uniDetailCard").innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">' +
+      '<div><span class="badge">' + u.group + '</span><span class="badge badge-green">' + u.city + ', UK</span><h2 style="font-size:1.35rem;margin-top:6px;">' + u.name + '</h2></div>' +
+      '<button class="btn btn-primary" onclick="switchTab(\'simulator\')">Practice Interview &rarr;</button>' +
+    '</div>' +
+    '<div class="stat-row">' +
+      '<div class="stat-box"><div class="stat-label">Interview Format</div><div class="stat-value" style="font-size:0.9rem;">' + u.format + '</div></div>' +
+      '<div class="stat-box"><div class="stat-label">UKVI Living Cost</div><div class="stat-value">' + ukviLiving + '</div></div>' +
+      '<div class="stat-box"><div class="stat-label">Rolling Schedule</div><div class="stat-value" style="font-size:0.86rem;font-weight:500;">' + u.rolling + '</div></div>' +
+    '</div>' +
+    '<p class="muted" style="margin-bottom:16px;"><strong>Primary Evaluation Focus:</strong> ' + u.focus + '</p>' +
+    '<h3 style="margin-bottom:10px;">University-Specific Evaluation Questions</h3>' + qs;
+}
+
+document.getElementById("uniSearch").addEventListener("input", renderUniList);
+document.querySelectorAll("#groupFilters .chip").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    document.querySelectorAll("#groupFilters .chip").forEach(function(c){ c.classList.remove("active"); });
+    chip.classList.add("active");
+    activeGroup = chip.dataset.group;
+    renderUniList();
+  });
+});
+
+function renderSchedule() {
+  var intake = document.getElementById("intakeSelect").value;
+  var rows = SCHEDULES[intake] || SCHEDULES.sep;
+  document.getElementById("scheduleContent").innerHTML = rows.map(function(r){
+    return '<div class="tl-item"><div class="tl-phase">' + r.phase + '</div><div><div style="font-weight:600;margin-bottom:3px;">' + r.title + '</div><div class="muted">' + r.desc + '</div></div></div>';
+  }).join("");
+}
+document.getElementById("intakeSelect").addEventListener("change", renderSchedule);
+
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  voices = window.speechSynthesis.getVoices();
+  var sel = document.getElementById("voiceSelect");
+  var enVoices = voices.filter(function(v){ return v.lang.indexOf("en") === 0; });
+  var pool = enVoices.length ? enVoices : voices;
+  sel.innerHTML = pool.map(function(v){ return '<option value="' + v.name + '">' + v.name + ' (' + v.lang + ')</option>'; }).join("");
+  var gb = pool.find(function(v){ return v.lang === "en-GB"; });
+  if (gb) sel.value = gb.name;
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+document.getElementById("voiceRate").addEventListener("input", function(e){
+  document.getElementById("rateVal").textContent = Number(e.target.value).toFixed(2) + "x";
+});
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  var utter = new SpeechSynthesisUtterance(text);
+  var chosen = voices.find(function(v){ return v.name === document.getElementById("voiceSelect").value; });
+  if (chosen) utter.voice = chosen;
+  utter.rate = parseFloat(document.getElementById("voiceRate").value) || 1.0;
+  var avatar = document.getElementById("aiAvatar");
+  var status = document.getElementById("aiStatus");
+  utter.onstart = function(){ avatar.classList.add("speaking"); status.textContent = "Interviewer speaking..."; };
+  utter.onend = function(){ avatar.classList.remove("speaking"); status.textContent = "Your turn to answer"; };
+  window.speechSynthesis.speak(utter);
+}
+
+var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SpeechRecognition) {
+  var warn = document.getElementById("speechWarning");
+  warn.style.display = "block";
+  warn.textContent = "Voice recognition is not supported in this browser. You can still hear the AI interviewer speak and type your answers below. For live microphone input, use Chrome or Edge.";
+} else {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-GB";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.onresult = function(event){
+    var transcript = "";
+    for (var i = 0; i < event.results.length; i++) { transcript += event.results[i][0].transcript; }
+    document.getElementById("answerInput").value = transcript;
+  };
+  recognition.onerror = function(e){ stopRecording(); document.getElementById("aiStatus").textContent = "Mic error (" + e.error + ") — you can type your answer."; };
+  recognition.onend = function(){ if (isRecording) stopRecording(); };
+}
+
+function startRecording() {
+  if (!recognition) return;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  isRecording = true;
+  document.getElementById("btnRecord").style.display = "none";
+  document.getElementById("btnStopRecord").style.display = "inline-flex";
+  document.getElementById("btnStopRecord").disabled = false;
+  document.getElementById("aiStatus").textContent = "Listening to your answer...";
+  try { recognition.start(); } catch (err) {}
+}
+
+function stopRecording() {
+  isRecording = false;
+  document.getElementById("btnRecord").style.display = "inline-flex";
+  document.getElementById("btnStopRecord").style.display = "none";
+  document.getElementById("aiStatus").textContent = "Answer captured — review or evaluate.";
+  if (recognition) { try { recognition.stop(); } catch (err) {} }
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  elapsedSeconds = 0;
+  document.getElementById("simTimer").textContent = "00:00";
+  timerInterval = setInterval(function(){
+    elapsedSeconds++;
+    var m = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+    var s = String(elapsedSeconds % 60).padStart(2, "0");
+    document.getElementById("simTimer").textContent = m + ":" + s;
+  }, 1000);
+}
+
+function loadSimQuestion() {
+  var item = simQuestions[simIndex];
+  var qText = item.q(selectedUni);
+  document.getElementById("simProgress").textContent = "Q " + (simIndex + 1) + " / " + simQuestions.length;
+  document.getElementById("simQuestionText").textContent = qText;
+  document.getElementById("answerInput").value = "";
+  startTimer();
+  speakText(qText);
+}
+
+function evaluateAnswer(text, item) {
+  var words = text.trim().split(/\s+/).filter(Boolean);
+  var wc = words.length;
+  var lower = text.toLowerCase();
+  var lastWord = selectedUni.name.toLowerCase().split(" ").slice(-1)[0];
+  var uniMentioned = lower.indexOf(lastWord) >= 0 || lower.indexOf(selectedUni.city.toLowerCase()) >= 0;
+  var hasNumbers = /\d/.test(text);
+  var relevance = Math.min(100, (wc >= 25 ? 65 : wc * 2.2) + (uniMentioned ? 20 : 0) + (hasNumbers ? 15 : 0));
+  var clarity = Math.min(100, wc >= 35 ? 88 : Math.max(30, wc * 2.4));
+  var ukvi = Math.min(100, /(module|tuition|sponsor|career|course|20|fund|accommodation)/.test(lower) ? 86 : 55);
+  var overall = Math.round((relevance + clarity + ukvi) / 3);
+  return {
+    cat: item.cat,
+    question: item.q(selectedUni),
+    answer: text.trim() || "(Skipped / No response)",
+    wordCount: wc,
+    scores: { relevance: Math.round(relevance), clarity: Math.round(clarity), ukvi: Math.round(ukvi), overall: overall },
+    tip: item.tip
+  };
+}
+
+function renderLiveFeedback(res) {
+  document.getElementById("liveFeedbackPanel").innerHTML =
+    '<div style="font-weight:700;margin-bottom:8px;">Last Answer: ' + res.scores.overall + '% Ready</div>' +
+    '<div class="score-bar-wrap"><div class="score-bar-head"><span>Relevance &amp; Specificity</span><span>' + res.scores.relevance + '%</span></div><div class="score-bar"><div class="score-fill" style="width:' + res.scores.relevance + '%"></div></div></div>' +
+    '<div class="score-bar-wrap"><div class="score-bar-head"><span>Fluency &amp; Depth (' + res.wordCount + 'w)</span><span>' + res.scores.clarity + '%</span></div><div class="score-bar"><div class="score-fill" style="width:' + res.scores.clarity + '%"></div></div></div>' +
+    '<div class="score-bar-wrap"><div class="score-bar-head"><span>UKVI Compliance Signals</span><span>' + res.scores.ukvi + '%</span></div><div class="score-bar"><div class="score-fill" style="width:' + res.scores.ukvi + '%"></div></div></div>' +
+    '<p class="muted" style="margin-top:8px;"><strong>Coaching Tip:</strong> ' + res.tip + '</p>';
+}
+
+document.getElementById("btnStartSim").addEventListener("click", function(){
+  var count = parseInt(document.getElementById("questionCount").value, 10) || 6;
+  simQuestions = QUESTION_BANK.slice(0, count);
+  simIndex = 0; simActive = true; sessionResults = [];
+  document.getElementById("btnSpeakQ").disabled = false;
+  document.getElementById("btnRecord").disabled = !recognition;
+  document.getElementById("btnSkipQ").disabled = false;
+  document.getElementById("btnSubmitAnswer").disabled = false;
+  document.getElementById("btnStartSim").textContent = "Restart Session";
+  loadSimQuestion();
+});
+document.getElementById("btnSpeakQ").addEventListener("click", function(){ if (simActive && simQuestions[simIndex]) speakText(simQuestions[simIndex].q(selectedUni)); });
+document.getElementById("btnRecord").addEventListener("click", startRecording);
+document.getElementById("btnStopRecord").addEventListener("click", stopRecording);
+
+function advanceSim(isSkip) {
+  stopRecording();
+  var ans = isSkip ? "" : document.getElementById("answerInput").value;
+  var evalRes = evaluateAnswer(ans, simQuestions[simIndex]);
+  sessionResults.push(evalRes);
+  renderLiveFeedback(evalRes);
+  simIndex++;
+  if (simIndex < simQuestions.length) {
+    loadSimQuestion();
+  } else {
+    simActive = false;
+    clearInterval(timerInterval);
+    document.getElementById("simQuestionText").textContent = "Interview complete! Open the Session Report tab to review your scores and transcript.";
+    document.getElementById("aiStatus").textContent = "Session completed";
+    document.getElementById("btnRecord").disabled = true;
+    document.getElementById("btnSkipQ").disabled = true;
+    document.getElementById("btnSubmitAnswer").disabled = true;
+    switchTab("report");
+  }
+}
+document.getElementById("btnSkipQ").addEventListener("click", function(){ advanceSim(true); });
+document.getElementById("btnSubmitAnswer").addEventListener("click", function(){ advanceSim(false); });
+
+function renderReport() {
+  var meta = document.getElementById("reportMeta");
+  var summary = document.getElementById("reportSummary");
+  var entries = document.getElementById("reportEntries");
+  if (!sessionResults.length) { summary.innerHTML = ""; entries.innerHTML = ""; return; }
+  var avg = Math.round(sessionResults.reduce(function(a, b){ return a + b.scores.overall; }, 0) / sessionResults.length);
+  meta.textContent = selectedUni.name + " (" + selectedUni.city + ") — " + sessionResults.length + " questions evaluated.";
+  summary.innerHTML = '<div class="stat-row">' +
+    '<div class="stat-box"><div class="stat-label">Overall Readiness</div><div class="stat-value" style="font-size:1.4rem;">' + avg + '%</div></div>' +
+    '<div class="stat-box"><div class="stat-label">Questions Answered</div><div class="stat-value">' + sessionResults.length + '</div></div>' +
+    '<div class="stat-box"><div class="stat-label">Target University</div><div class="stat-value" style="font-size:0.95rem;">' + selectedUni.name + '</div></div>' +
+  '</div>';
+  entries.innerHTML = sessionResults.map(function(r, i){
+    var bCls = r.scores.overall >= 75 ? "badge badge-green" : "badge badge-amber";
+    return '<div class="history-entry"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><span class="question-cat">Q' + (i + 1) + ' &bull; ' + r.cat + '</span><span class="' + bCls + '">' + r.scores.overall + '%</span></div><div style="font-weight:600;margin-bottom:4px;">' + r.question + '</div><div style="color:#cbd5e1;margin-bottom:6px;"><strong>Answer:</strong> ' + r.answer + '</div><div class="muted"><strong>Tip:</strong> ' + r.tip + '</div></div>';
+  }).join("");
+}
+
+function copyReport() {
+  if (!sessionResults.length) return;
+  var text = sessionResults.map(function(r, i){
+    return "Q" + (i + 1) + " [" + r.cat + "] (" + r.scores.overall + "%): " + r.question + "\nAnswer: " + r.answer + "\n";
+  }).join("\n");
+  navigator.clipboard.writeText("GlobalAdmit AI Report - " + selectedUni.name + "\n\n" + text).then(function(){
+    alert("Session transcript copied to clipboard.");
+  });
+}
+
+renderUniList();
+renderUniDetail();
+renderSchedule();
+document.getElementById("simUniSubtitle").textContent = "Selected: " + selectedUni.name + " (" + selectedUni.city + ")";
+</script>
+</body>
+</html>
